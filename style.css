@@ -1,0 +1,232 @@
+:root {
+    --bg-color: #f4f4f9;
+    --text-color: #333;
+    --container-bg: white;
+    --container-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    --input-border-color: #ccc;
+    --input-bg-color: white;
+    --placeholder-color: #888;
+    --item-border-color: #e0e0e0;
+    --strong-color: #555;
+    --header-color: #2c3e50;
+    --link-color: #3498db;
+    --copy-btn-color: #6c757d;
+    --copy-btn-hover-bg: #f1f3f5;
+    --copy-btn-hover-color: #212529;
+    --toggle-bg: #ccc;
+    --toggle-slider-bg: white;
+}
+
+body.dark-mode {
+    --bg-color: #1a1a1a;
+    --text-color: #e0e0e0;
+    --container-bg: #2c2c2c;
+    --container-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    --input-border-color: #555;
+    --input-bg-color: #333;
+    --placeholder-color: #aaa;
+    --item-border-color: #444;
+    --strong-color: #bbb;
+    --header-color: #e0e0e0;
+    --link-color: #58a6ff;
+    --copy-btn-color: #aaa;
+    --copy-btn-hover-bg: #444;
+    --copy-btn-hover-color: #fff;
+    --toggle-bg: #555;
+    --toggle-slider-bg: #2c2c2c;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    margin: 0;
+    padding: 40px 20px;
+    box-sizing: border-box;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.container {
+    background: var(--container-bg);
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: var(--container-shadow);
+    width: 100%;
+    max-width: 700px;
+    text-align: center;
+    transition: background-color 0.3s;
+}
+
+.controls-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.header-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+h1 {
+    color: var(--header-color);
+    margin: 0;
+    text-align: left;
+    font-size: 1.75rem;
+}
+
+#searchInput {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 20px;
+    border: 1px solid var(--input-border-color);
+    background-color: var(--input-bg-color);
+    color: var(--text-color);
+    border-radius: 4px;
+    box-sizing: border-box;
+    font-size: 1rem;
+}
+
+#searchInput:disabled {
+    background-color: var(--bg-color);
+    cursor: not-allowed;
+}
+
+.file-upload-btn {
+    background-color: var(--link-color);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: background-color 0.3s;
+    white-space: nowrap;
+}
+
+.file-upload-btn:hover { background-color: #2980b9; }
+body.dark-mode .file-upload-btn:hover { background-color: #4a9ae1; }
+
+#results {
+    text-align: left;
+    margin-top: 10px;
+}
+
+.result-item {
+    border-bottom: 1px solid var(--item-border-color);
+    padding: 20px;
+    margin: 0 -20px;
+}
+
+.result-item h2 {
+    margin-top: 0;
+    color: var(--link-color);
+}
+
+.result-item p {
+    margin: 8px 0;
+    line-height: 1.5;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+}
+
+.result-item strong {
+    color: var(--strong-color);
+    display: inline-block;
+    width: 160px;
+    flex-shrink: 0;
+}
+
+.result-item a {
+    color: var(--link-color);
+    text-decoration: none;
+}
+
+.result-item a:hover {
+    text-decoration: underline;
+}
+
+.email-wrapper {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.copy-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    padding: 4px;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #6c757d;
+}
+
+.copy-btn:hover {
+    background-color: var(--copy-btn-hover-bg);
+    color: var(--copy-btn-hover-color);
+}
+
+.copy-btn.copied {
+    color: #28a745; /* green */
+    cursor: default;
+}
+
+.copy-btn.copied:hover {
+    background-color: transparent;
+}
+
+/* Theme Switcher */
+.theme-switcher {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 26px;
+}
+
+.theme-switcher input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--toggle-bg);
+    transition: .4s;
+    border-radius: 26px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: var(--toggle-slider-bg);
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked + .slider {
+    background-color: var(--link-color);
+}
+
+input:checked + .slider:before {
+    transform: translateX(24px);
+}

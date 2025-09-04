@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Branch Search</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header-wrapper">
+            <h1>Branch Directory Search</h1>
+            <div class="controls-wrapper">
+                <label for="csvFileInput" class="file-upload-btn">Load CSV</label>
+                <input type="file" id="csvFileInput" accept=".csv" style="display: none;">
+                <div class="theme-switcher">
+                    <input type="checkbox" id="themeToggle" aria-label="Toggle dark mode">
+                    <label for="themeToggle" class="slider"></label>
+                </div>
+            </div>
+        </div>
+        <input type="text" id="searchInput" placeholder="Load a CSV file to begin searching..." autofocus disabled>
+        <div id="results"><p>Please load a Branch Directory CSV file to start.</p></div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
