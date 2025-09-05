@@ -2,9 +2,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const themeToggle = document.getElementById('themeToggle');
     const body = document.body;
     const csvFileInput = document.getElementById('csvFileInput');
+    const loadCsvLabel = document.getElementById('loadCsvLabel');
+    const clearDataBtn = document.getElementById('clearDataBtn');
+    const columnToggleBtn = document.getElementById('columnToggleBtn');
+    const columnToggleMenu = document.getElementById('columnToggleMenu');
     const searchInput = document.getElementById('searchInput');
     const resultsDiv = document.getElementById('results');
     let branches = [];
+    let columnVisibility = {};
+    const ROLES = ['DOM 1', 'DOM 2', 'Team Lead 1', 'Team Lead 2', 'Team Lead 3', 'Region GM'];
+
     // --- THEME SWITCHER LOGIC ---
     const applyTheme = (theme) => {
         if (theme === 'dark') {
@@ -16,22 +23,40 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    const savedTheme = localStorage.getItem('theme');
-    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-    // Apply saved theme, or system preference, or default to light
-    if (savedTheme) {
-        applyTheme(savedTheme);
-    } else if (prefersDark) {
-        applyTheme('dark');
-    }
-
     themeToggle.addEventListener('change', () => {
         const newTheme = themeToggle.checked ? 'dark' : 'light';
         applyTheme(newTheme);
         localStorage.setItem('theme', newTheme);
     });
     // --- END THEME SWITCHER LOGIC ---
+
+    // --- DATA PROCESSING AND UI UPDATE LOGIC ---
+    function processAndStoreCsv(csvText, source = 'new') {
+        const parsedData = parseCsvToObjects(csvText);
+        
+        if (parsedData.length > 0) {
+            if (source === 'new') {
+                localStorage.setItem('branchDirectoryCsv', csvText);
+            }
+            branches = parsedData;
+            searchInput.disabled = false;
+            searchInput.placeholder = "Search by Branch, DOM, or Regional Manager...";
+            
+            const message = source === 'storage' 
+                ? `${branches.length} branch records loaded from memory. You can start searching.`
+                : `${branches.length} branch records loaded successfully. You can start searching.`;
+            
+            resultsDiv.innerHTML = `<p>${message}</p>`;
+            searchInput.focus();
+
+            // Update UI to show that data is loaded
+            loadCsvLabel.style.display = 'none';
+            clearDataBtn.style.display = 'inline-block';
+            columnToggleBtn.style.display = 'inline-block';
+            renderColumnToggleMenu();
+        } 
+        // Error case is handled by parseCsvToObjects, which writes to resultsDiv
+    }
     
     // --- FILE LOADING LOGIC ---
     csvFileInput.addEventListener('change', (event) => {
@@ -45,16 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         reader.onload = (e) => {
             const csvText = e.target.result;
-            const parsedData = parseCsvToObjects(csvText);
-            
-            if (parsedData.length > 0) {
-                branches = parsedData; // Update the main branches array
-                searchInput.disabled = false;
-                searchInput.placeholder = "Search by Branch, DOM, or Regional Manager...";
-                resultsDiv.innerHTML = `<p>${branches.length} branch records loaded successfully. You can start searching now.</p>`;
-                searchInput.focus();
-            } 
-            // Error case is handled by parseCsvToObjects, which writes to resultsDiv
+            processAndStoreCsv(csvText, 'new');
         };
 
         reader.onerror = () => {
@@ -64,6 +80,65 @@ document.addEventListener('DOMContentLoaded', () => {
 
         reader.readAsText(file);
     });
+
+    clearDataBtn.addEventListener('click', () => {
+        localStorage.removeItem('branchDirectoryCsv');
+        branches = [];
+        
+        // Reset UI to its initial state without a full page reload
+        searchInput.disabled = true;
+        searchInput.value = '';
+        searchInput.placeholder = "Load a CSV file to begin searching...";
+        resultsDiv.innerHTML = `<p>Please load a Branch Directory CSV file to start.</p>`;
+        loadCsvLabel.style.display = 'inline-block';
+        clearDataBtn.style.display = 'none';
+        columnToggleBtn.style.display = 'none';
+        columnToggleMenu.style.display = 'none';
+        columnToggleMenu.innerHTML = '';
+    });
+
+    // --- COLUMN VISIBILITY LOGIC ---
+    function renderColumnToggleMenu() {
+        columnToggleMenu.innerHTML = ''; // Clear previous items
+        ROLES.forEach(role => {
+            const isVisible = columnVisibility[role] !== false; // Default to true
+            const checkboxHtml = `
+                <label>
+                    <input type="checkbox" data-role="${role}" ${isVisible ? 'checked' : ''}>
+                    ${role}
+                </label>
+            `;
+            columnToggleMenu.insertAdjacentHTML('beforeend', checkboxHtml);
+        });
+    }
+
+    columnToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation(); // Prevent the window click listener from firing immediately
+        const isVisible = columnToggleMenu.style.display === 'block';
+        columnToggleMenu.style.display = isVisible ? 'none' : 'block';
+    });
+
+    columnToggleMenu.addEventListener('change', (e) => {
+        if (e.target.type === 'checkbox') {
+            const role = e.target.dataset.role;
+            columnVisibility[role] = e.target.checked;
+            localStorage.setItem('columnVisibility', JSON.stringify(columnVisibility));
+            // Re-render the current results with the new visibility
+            searchBranches(searchInput.value);
+        }
+    });
+
+    // --- INITIALIZATION ON PAGE LOAD ---
+    const savedTheme = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
+
+    columnVisibility = JSON.parse(localStorage.getItem('columnVisibility')) || {};
+
+    const storedCsv = localStorage.getItem('branchDirectoryCsv');
+    if (storedCsv) {
+        processAndStoreCsv(storedCsv, 'storage');
+    }
 
     /**
      * A simple CSV parser. It assumes the first line is the header.
@@ -87,29 +162,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Get the header and all subsequent data rows.
         const dataRows = allRows.slice(headerRowIndex);
-        const rawHeaders = dataRows.shift().split(',').map(h => h.trim());
-        
-        // Create unique headers to handle duplicate 'Email' and 'Cellphone' columns
-        const uniqueHeaders = rawHeaders.map((header, index) => {
-            const lowerHeader = header.toLowerCase();
-            if (lowerHeader === 'email' || lowerHeader === 'cellphone') {
-                // Look backwards for the last "person" type header (DOM 1, DOM 2, or Region GM)
-                for (let i = index - 1; i >= 0; i--) {
-                    const prevHeader = rawHeaders[i];
-                    if (['DOM 1', 'DOM 2', 'Region GM'].includes(prevHeader)) {
-                        // Creates a unique key like "DOM 1 Email"
-                        return `${prevHeader} ${header}`;
-                    }
-                }
-            }
-            return header; // Return original header
-        });
+        const rawHeaders = dataRows.shift().split(',').map(h => h.trim().replace(/\s+/g, ' '));
+
+        // Normalize headers to handle inconsistencies like "Cell Phone" vs "Cellphone".
+        // This makes data access predictable later on.
+        const headers = rawHeaders.map(h => h.replace(/Cell Phone/gi, 'Cellphone'));
         
         return dataRows.map(row => {
             if (row.trim() === '') return null; // Ignore empty lines
 
             const values = row.split(',');
-            return uniqueHeaders.reduce((object, header, index) => {
+            return headers.reduce((object, header, index) => {
                 object[header] = values[index] ? values[index].trim() : '';
                 return object;
             }, {});
@@ -159,20 +222,47 @@ document.addEventListener('DOMContentLoaded', () => {
             return `<a href="tel:${telLink}">${phone}</a>`;
         };
 
-        const html = foundBranches.map(branch => `
-            <div class="result-item">
-                <h2>${branch['Branch Name']}</h2>
-                <p><strong>DOM 1:</strong> ${branch['DOM 1'] || 'N/A'}</p>
-                <p><strong>DOM 1 Email:</strong> ${createEmailHTML(branch['DOM 1 Email'])}</p>
-                <p><strong>DOM 1 Cellphone:</strong> ${createPhoneLink(branch['DOM 1 Cellphone'])}</p>
-                <p><strong>DOM 2:</strong> ${branch['DOM 2'] || 'N/A'}</p>
-                <p><strong>DOM 2 Email:</strong> ${createEmailHTML(branch['DOM 2 Email'])}</p>
-                <p><strong>DOM 2 Cellphone:</strong> ${createPhoneLink(branch['DOM 2 Cellphone'])}</p>
-                <p><strong>Region GM:</strong> ${branch['Region GM'] || 'N/A'}</p>
-                <p><strong>Region GM Email:</strong> ${createEmailHTML(branch['Region GM Email'])}</p>
-                <p><strong>Region GM Cellphone:</strong> ${createPhoneLink(branch['Region GM Cellphone'])}</p>
-            </div>
-        `).join('');
+        const html = foundBranches.map(branch => {
+            const fields = [
+                { label: 'DOM 1', key: 'DOM 1', role: 'DOM 1' },
+                { label: 'DOM 1 Email', key: 'DOM 1 Email', formatter: createEmailHTML, role: 'DOM 1' },
+                { label: 'DOM 1 Cellphone', key: 'DOM 1 Cellphone', formatter: createPhoneLink, role: 'DOM 1' },
+                { label: 'DOM 2', key: 'DOM 2', role: 'DOM 2' },
+                { label: 'DOM 2 Email', key: 'DOM 2 Email', formatter: createEmailHTML, role: 'DOM 2' },
+                { label: 'DOM 2 Cellphone', key: 'DOM 2 Cellphone', formatter: createPhoneLink, role: 'DOM 2' },
+                { label: 'Team Lead 1', key: 'Team Lead 1', role: 'Team Lead 1' },
+                { label: 'Team Lead 1 Email', key: 'Team Lead 1 Email', formatter: createEmailHTML, role: 'Team Lead 1' },
+                { label: 'Team Lead 1 Cellphone', key: 'Team Lead 1 Cellphone', formatter: createPhoneLink, role: 'Team Lead 1' },
+                { label: 'Team Lead 2', key: 'Team Lead 2', role: 'Team Lead 2' },
+                { label: 'Team Lead 2 Email', key: 'Team Lead 2 Email', formatter: createEmailHTML, role: 'Team Lead 2' },
+                { label: 'Team Lead 2 Cellphone', key: 'Team Lead 2 Cellphone', formatter: createPhoneLink, role: 'Team Lead 2' },
+                { label: 'Team Lead 3', key: 'Team Lead 3', role: 'Team Lead 3' },
+                { label: 'Team Lead 3 Email', key: 'Team Lead 3 Email', formatter: createEmailHTML, role: 'Team Lead 3' },
+                { label: 'Team Lead 3 Cellphone', key: 'Team Lead 3 Cellphone', formatter: createPhoneLink, role: 'Team Lead 3' },
+                { label: 'Region GM', key: 'Region GM', role: 'Region GM' },
+                { label: 'Region GM Email', key: 'Region GM Email', formatter: createEmailHTML, role: 'Region GM' },
+                { label: 'Region GM Cellphone', key: 'Region GM Cellphone', formatter: createPhoneLink, role: 'Region GM' },
+            ];
+
+            // Filter fields based on visibility settings
+            const visibleFields = fields.filter(field => columnVisibility[field.role] !== false);
+
+            const rows = visibleFields.map(field => {
+                const data = branch[field.key];
+                if (data && data.trim() !== '-') {
+                    const formattedData = field.formatter ? field.formatter(data) : data;
+                    return `<p><strong>${field.label}:</strong> ${formattedData}</p>`;
+                }
+                return ''; // Return empty string if data is not present
+            }).join('');
+
+            return `
+                <div class="result-item">
+                    <h2>${branch['Branch Name']}</h2>
+                    ${rows}
+                </div>
+            `;
+        }).join('');
         resultsDiv.innerHTML = html;
     };
 
@@ -200,6 +290,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     console.error('Failed to copy email: ', err);
                 });
             }
+        }
+    });
+
+    // Close the column toggle menu if user clicks outside of it
+    window.addEventListener('click', (e) => {
+        if (!columnToggleMenu.contains(e.target) && !columnToggleBtn.contains(e.target)) {
+            columnToggleMenu.style.display = 'none';
         }
     });
 });

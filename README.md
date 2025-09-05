@@ -20,11 +20,11 @@ A simple, fast, and modern client-side web application to search a branch direct
 
 ## Required CSV File Format
 
-For the application to work correctly, your CSV file **must** contain a header row with the following column names. The order and capitalization are important.
+For the application to work correctly, your CSV file **must** contain a header row with column names like `Branch Name`, `DOM 1`, `Team Lead 1`, and `Region GM`. The exact capitalization and spacing (e.g., `Cell Phone` vs. `Cellphone`) does not matter.
 
 ### Header Structure
 
-The parser is designed to handle a specific structure where `Email` and `Cellphone` columns follow the person they belong to.
+The parser is designed to handle a structured format where each person has their own uniquely named columns for contact information.
 
 **Example Header Row:**
 

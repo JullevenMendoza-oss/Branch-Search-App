@@ -113,6 +113,55 @@ h1 {
 .file-upload-btn:hover { background-color: #2980b9; }
 body.dark-mode .file-upload-btn:hover { background-color: #4a9ae1; }
 
+.clear-btn {
+    background-color: #6c757d;
+}
+.clear-btn:hover {
+    background-color: #5a6268;
+}
+body.dark-mode .clear-btn {
+    background-color: #4a4a4a;
+}
+body.dark-mode .clear-btn:hover {
+    background-color: #5a5a5a;
+}
+
+.column-toggle-wrapper {
+    position: relative;
+}
+
+.column-toggle-menu {
+    position: absolute;
+    top: 110%;
+    right: 0;
+    background-color: var(--container-bg);
+    border: 1px solid var(--item-border-color);
+    border-radius: 6px;
+    box-shadow: var(--container-shadow);
+    padding: 0.5rem;
+    z-index: 10;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.column-toggle-menu label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+.column-toggle-menu label:hover {
+    background-color: var(--copy-btn-hover-bg);
+}
+
+
 #results {
     text-align: left;
     margin-top: 10px;
@@ -140,7 +189,7 @@ body.dark-mode .file-upload-btn:hover { background-color: #4a9ae1; }
 .result-item strong {
     color: var(--strong-color);
     display: inline-block;
-    width: 160px;
+    width: 200px;
     flex-shrink: 0;
 }
 
